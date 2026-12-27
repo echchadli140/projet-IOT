@@ -23,7 +23,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-*-(jjqq!pp9=wo7*omuq5v)sga581a)(@$eh)i5l9b&b-)dc8^'
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -120,24 +120,40 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
-
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
+
+load_dotenv(BASE_DIR / ".env")   # trouve le .env quel que soit le dossier de lancement
 
 MAILERS = {
     "default": {
         "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
         "OPTIONS": {
             "host": "smtp.gmail.com",
+            "port": 587,
             "use_tls": True,
-            "username": "echchadlihajar@gmail.com",
-            "password": "omgt ywcw ryrd gora",
+            "username": os.getenv("EMAIL_USER"),
+            "password": os.getenv("EMAIL_APP_PASSWORD"),
         },
     },
 }
-
-DEFAULT_FROM_EMAIL = "echchadlihajar@gmail.com"
-
+DEFAULT_FROM_EMAIL = os.getenv("EMAIL_USER")
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
-TELEGRAM_CHAT_ID = "5154751101"
+TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
+ALERT_EMAIL = os.getenv("ALERT_EMAIL")
+NTFY_SERVER = os.getenv("NTFY_SERVER", "https://ntfy.sh")
+NTFY_TOPIC = os.getenv("NTFY_TOPIC")
+NTFY_CALL = os.getenv("NTFY_CALL")      # facultatif : numéro à appeler
+NTFY_TOKEN = os.getenv("NTFY_TOKEN")    # facultatif : jeton ntfy Pro
+
+MQTT_HOST = os.getenv("MQTT_HOST", "127.0.0.1")
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "dashboard"
+LOGOUT_REDIRECT_URL = "login"
+
+TEMP_MIN = 18
+TEMP_MAX = 25
+
+TIME_ZONE = 'Africa/Casablanca'

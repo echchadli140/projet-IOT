@@ -1,82 +1,253 @@
-<!DOCTYPE html>
+﻿<!doctype html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cold Chain - Tableau de bord</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cold Chain — Centre de contrôle</title>
 <style>
-  body { font-family: sans-serif; background: #f4f6f8; margin: 0; padding: 24px; color: #1f2933; }
-  h1 { text-align: center; }
-  .cards { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
-  .card { background: #fff; border-radius: 12px; padding: 24px; min-width: 200px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
-  .card.alert { background: #fde8e8; color: #b42318; }
-  .value { font-size: 2.5rem; font-weight: bold; }
-  .label { color: #52606d; }
-  .card.alert .label { color: #b42318; }
+:root{--ink:#17212e;--muted:#697586;--line:#d7dfe7;--bg:#f4f6f9;--red:#dc4249;--green:#24865e;--blue:#3f63d8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh;transition:grid-template-columns .2s}
+.app.collapsed{grid-template-columns:0 1fr}
+.side{background:#edf1f5;border-right:1px solid var(--line);overflow:hidden;position:sticky;top:0;height:100vh}
+.sin{width:230px;height:100%;padding:22px 16px;display:flex;flex-direction:column}
+.brand{font-weight:750;font-size:17px;padding:0 10px 18px}
+.side nav{display:grid;gap:6px}
+.side a{color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:9px}
+.side a:hover{background:#e2e8ee}.side a.on{background:#fff;border:1px solid var(--line)}
+.logout{margin-top:auto}
+.logout button{width:100%;text-align:left;background:#e8edf2;border:1px solid #cbd5df;border-radius:9px;padding:10px 12px;font:inherit;cursor:pointer}
+.bar{height:56px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 20px}
+.bar #toggle{border:1px solid var(--line);background:#fff;border-radius:8px;width:36px;height:34px;font-size:18px;cursor:pointer}
+.bar .sp{flex:1}.bar .who{font-weight:650}
+.bar .csv{color:var(--blue);text-decoration:none;font-weight:650}
+.content{padding:22px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,.9fr);gap:18px;align-content:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px}
+.state{padding:20px;border-left:6px solid var(--green)}
+.state.bad{border-left-color:var(--red);background:#fff7f7}
+.state h1{margin:0;font-size:20px}.state p{margin:2px 0 0;color:var(--muted)}
+.vals{display:flex;gap:32px;margin:16px 0 4px;align-items:baseline}
+.vals strong{font-size:52px;line-height:1;letter-spacing:-1px}
+.state.bad #temp{color:var(--red)}
+.vals small{font-size:18px;color:var(--muted)}
+.tabs{display:flex;gap:6px;padding:14px 20px 0}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 14px;font:inherit;font-weight:600;cursor:pointer}
+.tabs button.on{background:#e9efff;border-color:#b9c8f5;color:var(--blue)}
+.graph{padding:12px 20px 18px}.graph canvas{width:100%;height:190px;display:block}
+.ack{display:flex;gap:8px;padding:14px 20px;border-top:1px solid var(--line)}
+.ack input{flex:1;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font:inherit}
+.btn{background:var(--red);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.note{padding:14px 20px;border-top:1px solid var(--line);color:var(--muted)}
+.right{display:grid;gap:18px;align-content:start}
+.card h2{font-size:15px;margin:0;padding:12px 16px;border-bottom:1px solid var(--line)}
+.pad{padding:6px 16px 10px}
+.op{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #eef1f5}
+.op:last-child{border:0}.op span.r{color:var(--muted);font-size:12px;display:block}
+.st{margin-left:auto;font-weight:650;font-size:13px}.st.ok{color:var(--green)}.st.wait{color:#ae7927}.st.none{color:var(--muted)}
+.msg{padding:9px 0;border-bottom:1px solid #eef1f5}.msg:last-child{border:0}.msg b{display:block;font-size:12px;color:var(--muted)}
+#fab{position:fixed;right:20px;bottom:20px;background:var(--blue);color:#fff;border:0;border-radius:24px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 4px 14px #3f63d855}
+#chat{position:fixed;right:20px;bottom:20px;width:330px;max-width:calc(100vw - 24px);height:420px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px #1322382a;display:flex;flex-direction:column;overflow:hidden}
+#chat[hidden]{display:none}
+#chat header{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line);font-weight:700}
+#chat header button{border:0;background:none;font-size:16px;cursor:pointer;color:var(--muted)}
+#list{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:82%;padding:7px 10px;border-radius:10px;background:#eef1f6;align-self:flex-start;overflow-wrap:anywhere}
+.m.me{align-self:flex-end;background:#dbe6ff}.m b{display:block;font-size:11px;color:var(--muted)}
+#cform{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line)}
+#cform input{flex:1;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit}
+#cform button{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+@media(max-width:900px){.content{grid-template-columns:1fr;padding:14px}.vals strong{font-size:42px}}
 </style>
 </head>
 <body>
-<h1>Cold Chain - Surveillance DHT11</h1>
-<div class="cards">
-  <div class="card" id="card-temp">
-    <div class="label">Température</div>
-    <div class="value" id="temp">--</div>
-  </div>
-  <div class="card">
-    <div class="label">Humidité</div>
-    <div class="value" id="hum">--</div>
-  </div>
-  <div class="card">
-    <div class="label">Dernière mesure</div>
-    <div class="value" id="elapsed">--</div>
+<div class="app" id="app">
+  <aside class="side"><div class="sin">
+    <div class="brand">Cold Chain</div>
+    <nav>
+      <a class="on" href="{% url 'dashboard' %}">Vue d’ensemble</a>
+      {% if operateur %}<a href="{% url 'incidents' %}">Incidents</a>{% endif %}
+    </nav>
+    <form class="logout" method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Déconnexion</button></form>
+  </div></aside>
+
+  <div>
+    <header class="bar">
+      <button id="toggle" type="button" aria-label="Afficher ou masquer le menu">☰</button>
+      <span class="who">{{ request.user.first_name|default:request.user.username }}{% if operateur %} · {{ operateur.get_role_display }}{% endif %}</span>
+      <span class="sp"></span>
+      <a class="csv" href="{% url 'export-csv' %}">Exporter en CSV</a>
+    </header>
+
+    <main class="content">
+      <section class="card">
+        <div class="state {% if incident %}bad{% endif %}">
+          {% if incident %}
+            <h1>Incident en cours</h1>
+            <p>Depuis <span id="since"></span> · durée <span id="dur"></span></p>
+          {% else %}
+            <h1>Tout est normal</h1>
+            <p>Température dans la plage de {{ temp_min }} à {{ temp_max }} °C</p>          {% endif %}
+          <div class="vals">
+            <strong id="temp">—</strong>
+            <span><small>Humidité</small> <b id="hum">—</b></span>
+          </div>
+          {% if incident %}<p>Température minimale {{ incident.temperature_min }} °C, maximale {{ incident.temperature_max }} °C</p>{% endif %}
+        </div>
+
+        <div class="tabs">
+          <button type="button" data-m="temp">Température</button>
+          <button type="button" data-m="hum">Humidité</button>
+        </div>
+        <div class="graph" id="graph" hidden><canvas id="cv"></canvas></div>
+
+        {% if incident and operateur %}
+          {% if deja_acquitte %}
+            <div class="note">Vous avez acquitté cet incident.</div>
+          {% else %}
+            <form class="ack" method="post" action="{% url 'acquitter' incident.pk %}">{% csrf_token %}
+              <input name="message" maxlength="200" placeholder="Votre message pour l’équipe">
+              <button class="btn" type="submit">Acquitter</button>
+            </form>
+          {% endif %}
+        {% endif %}
+      </section>
+
+      <div class="right">
+        <section class="card">
+          <h2>Commande de la LED</h2>
+          <form method="post" action="{% url 'led' %}" style="display:flex;gap:10px;padding:14px 16px">
+            {% csrf_token %}
+            <button class="btn" style="background:var(--blue)" type="submit" name="etat" value="ON">LED ON</button>
+            <button class="btn" style="background:#738099" type="submit" name="etat" value="OFF">LED OFF</button>
+          </form>
+        </section>
+        <section class="card">
+          <h2>Équipe</h2>
+          <div class="pad">
+            {% for e in equipe %}
+            <div class="op">
+              <div>{{ e.nom }}<span class="r">{{ e.role }}</span></div>
+              {% if not incident %}<span class="st none">—</span>
+              {% elif e.acquitte %}<span class="st ok">Acquitté</span>
+              {% else %}<span class="st wait">En attente</span>{% endif %}
+            </div>
+            {% empty %}<div class="op">Aucun opérateur enregistré</div>{% endfor %}
+          </div>
+        </section>
+        {% if journal %}
+        <section class="card">
+          <h2>Messages d’acquittement</h2>
+          <div class="pad">
+            {% for j in journal %}<div class="msg"><b>{{ j.nom }}, {{ j.role }}</b>{{ j.message }}</div>{% endfor %}
+          </div>
+        </section>
+        {% endif %}
+      </div>
+    </main>
   </div>
 </div>
 
+<button id="fab" type="button">Messages</button>
+<section id="chat" hidden>
+  <header>Discussion de l’équipe <button id="close" type="button" aria-label="Fermer">✕</button></header>
+  <div id="list"></div>
+  <form id="cform" autocomplete="off"><input id="ci" maxlength="500" placeholder="Écrire un message"><button type="submit">Envoyer</button></form>
+</section>
+
 <script>
-const SEUIL = 25;
-let lastDate = null;
+const $ = id => document.getElementById(id);
+const HAS_INCIDENT = {% if incident %}true{% else %}false{% endif %};
+const DEBUT = {% if incident %}new Date("{{ incident.debut|date:'c' }}"){% else %}null{% endif %};
+const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
 
-async function refresh() {
+/* Menu masquable, état mémorisé */
+const app = $('app');
+try { if (localStorage.getItem('menu') === 'off' || innerWidth < 900) app.classList.add('collapsed'); } catch (e) {}
+$('toggle').onclick = () => {
+  app.classList.toggle('collapsed');
+  try { localStorage.setItem('menu', app.classList.contains('collapsed') ? 'off' : 'on'); } catch (e) {}
+};
+
+/* Durée de l'incident */
+function duree() {
+  if (!DEBUT) return;
+  $('since').textContent = DEBUT.toLocaleString('fr-FR', {dateStyle: 'short', timeStyle: 'short'});
+  const m = Math.max(0, Math.floor((Date.now() - DEBUT) / 60000));
+  $('dur').textContent = m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min';
+}
+duree(); setInterval(duree, 30000);
+
+/* Dernière mesure ; recharge si l'état d'incident a changé */
+async function latest() {
   try {
-    const res = await fetch("/api/latest/");
-
-if (!res.ok) {
-    throw new Error("Erreur HTTP : " + res.status);
-}
-
-const json = await res.json();
-const d = json.data;
-
-if (!d) {
-    document.getElementById("temp").textContent = "Aucune donnée";
-    document.getElementById("hum").textContent = "--";
-    document.getElementById("elapsed").textContent = "--";
-    return;
-}
+    const d = (await (await fetch('/api/latest/')).json()).data;
     if (!d) return;
-    if (d.temp !== null) {
-      document.getElementById("temp").textContent = d.temp.toFixed(1) + " °C";
-      document.getElementById("card-temp").classList.toggle("alert", d.temp > SEUIL);
+    if (d.temp != null) {
+      $('temp').textContent = Number(d.temp).toFixed(1) + ' °C';
+      const hors = d.temp < {{ temp_min|stringformat:"f" }} || d.temp > {{ temp_max|stringformat:"f" }};
+      if (hors !== HAS_INCIDENT && Date.now() - (+sessionStorage.getItem('rl') || 0) > 15000) {
+        sessionStorage.setItem('rl', Date.now()); setTimeout(() => location.reload(), 1200);
+      }
     }
-    if (d.hum !== null) {
-      document.getElementById("hum").textContent = d.hum.toFixed(1) + " %";
-    }
-    lastDate = new Date(d.dt);
-  } catch (e) {
-    console.error("Erreur API", e);
-  }
+    if (d.hum != null) $('hum').textContent = Number(d.hum).toFixed(0) + ' %';
+  } catch (e) { console.error(e); }
 }
+latest(); setInterval(latest, 5000);
 
-function updateElapsed() {
-  if (!lastDate) return;
-  const s = Math.floor((Date.now() - lastDate) / 1000);
-  document.getElementById("elapsed").textContent =
-    s < 60 ? "il y a " + s + " s" : "il y a " + Math.floor(s / 60) + " min";
+/* Graphique affiché au clic sur Température ou Humidité */
+let data = [], metric = null;
+function draw() {
+  if (!metric) return;
+  const c = $('cv'), r = c.getBoundingClientRect(), k = devicePixelRatio || 1;
+  c.width = r.width * k; c.height = r.height * k;
+  const x = c.getContext('2d'); x.scale(k, k);
+  const w = r.width, h = r.height, p = {l:38, r:10, t:10, b:22};
+  const v = data.slice(-60).map(d => Number(d[metric])).filter(Number.isFinite);
+  x.font = '11px system-ui,sans-serif'; x.fillStyle = '#697586';
+  if (!v.length) { x.textAlign = 'center'; x.fillText('Aucune mesure', w / 2, h / 2); return; }
+  let lo = Math.min(...v), hi = Math.max(...v); if (lo === hi) { lo--; hi++; }
+  const X = i => p.l + (w - p.l - p.r) * (v.length === 1 ? .5 : i / (v.length - 1));
+  const Y = t => p.t + (h - p.t - p.b) * (1 - (t - lo) / (hi - lo));
+  x.strokeStyle = '#d7dfe7'; x.beginPath(); x.moveTo(p.l, p.t); x.lineTo(p.l, h - p.b); x.lineTo(w - p.r, h - p.b); x.stroke();
+  x.strokeStyle = x.fillStyle = metric === 'temp' ? '#dc4249' : '#3f63d8'; x.lineWidth = 2.5; x.beginPath();
+  v.forEach((t, i) => i ? x.lineTo(X(i), Y(t)) : x.moveTo(X(i), Y(t))); x.stroke();
+  v.forEach((t, i) => { x.beginPath(); x.arc(X(i), Y(t), 2.4, 0, 7); x.fill(); });
+  x.fillStyle = '#697586'; x.fillText(hi.toFixed(1), 4, p.t + 4); x.fillText(lo.toFixed(1), 4, h - p.b);
 }
+async function load() {
+  try { const j = await (await fetch('/api/get/')).json(); data = j.data || []; draw(); } catch (e) { console.error(e); }
+}
+document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
+  metric = metric === b.dataset.m ? null : b.dataset.m;
+  document.querySelectorAll('[data-m]').forEach(t => t.classList.toggle('on', t.dataset.m === metric));
+  $('graph').hidden = !metric; draw();
+});
+load(); setInterval(load, 10000); addEventListener('resize', draw);
 
-refresh();
-setInterval(refresh, 5000);
-setInterval(updateElapsed, 1000);
+/* Messagerie de l'équipe */
+let timer = null;
+async function chat() {
+  try {
+    const j = await (await fetch('/chat/messages/')).json(), l = $('list');
+    const bas = l.scrollHeight - l.scrollTop - l.clientHeight < 40;
+    l.innerHTML = '';
+    j.data.forEach(m => {
+      const d = document.createElement('div'); d.className = 'm' + (m.moi ? ' me' : '');
+      const a = document.createElement('b'); a.textContent = m.auteur + ' · ' + new Date(m.date).toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'});
+      d.append(a, document.createTextNode(m.texte)); l.append(d);
+    });
+    if (bas) l.scrollTop = l.scrollHeight;
+  } catch (e) { console.error(e); }
+}
+$('fab').onclick = () => { $('chat').hidden = false; $('fab').hidden = true; chat(); $('list').scrollTop = 1e9; timer = setInterval(chat, 4000); };
+$('close').onclick = () => { $('chat').hidden = true; $('fab').hidden = false; clearInterval(timer); };
+$('cform').onsubmit = async e => {
+  e.preventDefault();
+  const t = $('ci').value.trim(); if (!t) return;
+  $('ci').value = '';
+  await fetch('/chat/envoyer/', {method: 'POST', headers: {'X-CSRFToken': csrf, 'Content-Type': 'application/x-www-form-urlencoded'}, body: new URLSearchParams({texte: t})});
+  await chat(); $('list').scrollTop = 1e9;
+};
 </script>
 </body>
 </html>

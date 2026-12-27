@@ -1,7 +1,3 @@
 from django.contrib import admin
-
-import DHT
-from DHT import models
-
-# Register your models here.
-admin.site.register(models.Dht11)
+from .models import Dht11, Incident, Operateur, Message
+admin.site.register([Dht11, Incident, Operateur, Message])

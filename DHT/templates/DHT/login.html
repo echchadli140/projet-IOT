@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connexion — Cold Chain</title>
+<style>
+:root{--ink:#17212e;--muted:#697586;--line:#d7dfe7;--blue:#3f63d8;--red:#dc4249}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.hero{position:relative;overflow:hidden;color:#fff;padding:44px clamp(28px,5vw,72px);display:flex;flex-direction:column;justify-content:space-between;gap:28px;
+ background:radial-gradient(900px 500px at 15% 0%,#2b4ea8aa,transparent 60%),linear-gradient(160deg,#17284a,#0d1730)}
+.hero:before{content:"";position:absolute;inset:0;opacity:.07;background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);background-size:44px 44px}
+.hero>*{position:relative}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:19px;letter-spacing:.3px}
+.logo i{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(140deg,#7893ff,#3f63d8);box-shadow:0 6px 18px #3f63d866}
+.hero h2{margin:0;font-size:clamp(28px,3.2vw,42px);line-height:1.15;letter-spacing:-.8px;max-width:15em}
+.hero p.sub{margin:12px 0 0;color:#b8c5dd;max-width:30em}
+.viz{background:#ffffff0d;border:1px solid #ffffff1f;border-radius:16px;padding:16px 18px;backdrop-filter:blur(4px)}
+.viz svg{width:100%;height:auto;display:block}
+.pts{display:flex;gap:22px;flex-wrap:wrap;color:#b8c5dd;font-size:13px}
+.pts span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#7893ff;margin-right:8px}
+.pulse{animation:pulse 1.8s ease-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pulse{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(3.2)}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+.panel{display:grid;place-items:center;padding:32px 20px;background:#f4f6f9}
+.card{width:min(100%,390px)}
+.card h1{margin:0;font-size:28px;letter-spacing:-.6px}
+.card .lead{margin:6px 0 26px;color:var(--muted)}
+.card p{margin:0 0 16px}
+.card label{display:block;font-weight:650;margin-bottom:6px}
+.field{position:relative}
+.card input:not([type=hidden]){width:100%;padding:12px 14px;border:1px solid #cbd4dc;border-radius:10px;background:#fff;font:inherit;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s}
+.card input:focus{border-color:var(--blue);box-shadow:0 0 0 4px #3f63d822}
+.field input{padding-right:78px}
+.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--blue);font:600 13px inherit;font-family:inherit;cursor:pointer;padding:6px 8px}
+.card ul.errorlist{margin:0 0 8px;padding:0;list-style:none;color:#94353a;font-size:13px}
+.err{margin-bottom:16px;padding:11px 13px;border:1px solid #efc9cb;border-radius:10px;background:#fff0f0;color:#94353a}
+.err ul{margin:0;padding:0;list-style:none}
+.go{width:100%;margin-top:6px;border:0;border-radius:10px;padding:13px;background:linear-gradient(135deg,#4b6fe6,#3454bd);color:#fff;font:700 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 18px #3f63d840;transition:transform .15s,box-shadow .15s}
+.go:hover{transform:translateY(-1px);box-shadow:0 12px 22px #3f63d855}
+.note{margin-top:22px;text-align:center;color:var(--muted);font-size:13px}
+@media(max-width:900px){body{grid-template-columns:1fr}.hero{padding:26px 22px;gap:14px}.viz,.pts,.hero p.sub{display:none}.hero h2{font-size:22px}}
+</style>
+</head>
+<body>
+<section class="hero">
+  <div class="logo"><i>❄</i>COLD CHAIN</div>
+  <div>
+    <h2>Surveillez vos réfrigérateurs en continu.</h2>
+    <p class="sub">Mesures en direct, alertes immédiates et acquittements par rôle.</p>
+  </div>
+  <div class="viz">
+    <svg viewBox="0 0 420 200" role="img" aria-label="Température qui sort de la plage normale">
+      <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#7893ff"/><stop offset=".7" stop-color="#9fb4ff"/><stop offset="1" stop-color="#ff7b82"/></linearGradient></defs>
+      <rect x="0" y="82" width="420" height="68" rx="6" fill="#7893ff" fill-opacity=".14"/>
+      <line x1="0" y1="82" x2="420" y2="82" stroke="#9fb4ff" stroke-opacity=".5" stroke-dasharray="5 5"/>
+      <line x1="0" y1="150" x2="420" y2="150" stroke="#9fb4ff" stroke-opacity=".5" stroke-dasharray="5 5"/>
+      <text x="10" y="170" fill="#b8c5dd" font-size="11">Plage normale</text>
+      <path d="M0 122 L45 112 L90 126 L135 108 L180 120 L225 104 L270 112 L310 76 L350 40 L395 30" fill="none" stroke="url(#g)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle class="pulse" cx="395" cy="30" r="6" fill="#ff7b82"/>
+      <circle cx="395" cy="30" r="5" fill="#ff7b82"/>
+      <text x="300" y="22" fill="#ffb3b7" font-size="11">Incident</text>
+    </svg>
+  </div>
+  <div class="pts"><span>Email</span><span>Telegram</span><span>Notification mobile</span></div>
+</section>
+
+<main class="panel">
+  <div class="card">
+    <h1>Bon retour</h1>
+    <p class="lead">Connectez-vous pour accéder au centre de contrôle.</p>
+    {% if form.non_field_errors %}<div class="err">{{ form.non_field_errors }}</div>{% endif %}
+    <form method="post">{% csrf_token %}{{ form.as_p }}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="go" type="submit">Se connecter</button>
+    </form>
+    <p class="note">Accès réservé aux opérateurs de l’équipe.</p>
+  </div>
+</main>
+
+<script>
+/* Bouton « Afficher / Masquer » sur le champ mot de passe */
+const pw = document.getElementById('id_password');
+if (pw) {
+  const box = document.createElement('div'); box.className = 'field';
+  pw.parentNode.insertBefore(box, pw); box.appendChild(pw);
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'eye'; b.textContent = 'Afficher';
+  b.onclick = () => { const v = pw.type === 'password'; pw.type = v ? 'text' : 'password'; b.textContent = v ? 'Masquer' : 'Afficher'; };
+  box.appendChild(b);
+}
+</script>
+</body>
+</html>
